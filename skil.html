@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Skill Gap Identification Chatbot</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+}
+.chatbox {
+    width: 480px;
+    margin: 40px auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+    padding: 15px;
+}
+h3 {
+    text-align: center;
+}
+.chat {
+    height: 400px;
+    overflow-y: auto;
+    padding: 10px;
+    border: 1px solid #ddd;
+}
+.bot, .user {
+    padding: 8px 12px;
+    margin: 6px 0;
+    border-radius: 8px;
+    max-width: 90%;
+}
+.bot {
+    background: #dbeafe;
+}
+.user {
+    background: #dcfce7;
+    margin-left: auto;
+    text-align: right;
+}
+.correct {
+    color: green;
+    font-weight: bold;
+}
+.wrong {
+    color: red;
+    font-weight: bold;
+}
+input, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+}
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="chatbox">
+    <h3>🤖 AI Skill Gap Chatbot</h3>
+    <div class="chat" id="chat"></div>
+
+    <input type="text" id="input" placeholder="Type your answer..." />
+    <button onclick="send()">Send</button>
+</div>
+
+<script>
+let step = 0;
+let score = 0;
+let domain = "";
+
+const chat = document.getElementById("chat");
+
+function bot(msg) {
+    chat.innerHTML += `<div class="bot">${msg}</div>`;
+    chat.scrollTop = chat.scrollHeight;
+}
+function user(msg) {
+    chat.innerHTML += `<div class="user">${msg}</div>`;
+}
+
+// Initial messages
+bot("Hello 👋 Welcome to AI Skill Gap Identification System");
+bot("Which domain are you interested in?");
+bot("Options: Data Science / Web Development / AI Engineer");
+
+function send() {
+    let input = document.getElementById("input");
+    let text = input.value.trim();
+    if (!text) return;
+
+    user(text);
+    input.value = "";
+
+    // Domain selection
+    if (step === 0) {
+        domain = text;
+        bot(`Great! Let's test your <b>${domain}</b> skills.`);
+        bot("Q1 (Easy): What is Python mainly used for?");
+        step++;
+    }
+
+    // Q1
+    else if (step === 1) {
+        if (text.toLowerCase().includes("program")) {
+            bot("<span class='correct'>✅ Correct!</span> Python is widely used for programming, data analysis, AI & automation.");
+            score++;
+        } else {
+            bot("<span class='wrong'>❌ Wrong!</span> Python is mainly used for programming, AI, data science and automation.");
+        }
+        bot("Q2 (Medium): What is the purpose of SQL?");
+        step++;
+    }
+
+    // Q2
+    else if (step === 2) {
+        if (text.toLowerCase().includes("database")) {
+            bot("<span class='correct'>✅ Correct!</span> SQL is used to manage and query databases.");
+            score++;
+        } else {
+            bot("<span class='wrong'>❌ Wrong!</span> SQL is used to store, retrieve and manage data in databases.");
+        }
+        bot("Q3 (Hard): What is overfitting in Machine Learning?");
+        step++;
+    }
+
+    // Q3
+    else if (step === 3) {
+        if (text.toLowerCase().includes("memor")) {
+            bot("<span class='correct'>✅ Correct!</span> Overfitting happens when a model memorizes training data and fails to generalize.");
+            score++;
+        } else {
+            bot("<span class='wrong'>❌ Wrong!</span> Overfitting means poor generalization due to memorizing training data.");
+        }
+        showResult();
+        step++;
+    }
+}
+
+// Final AI Analysis
+function showResult() {
+    let level = score === 3 ? "Strong" : score === 2 ? "Average" : "Beginner";
+
+    bot("<b>📊 Skill Assessment Summary</b>");
+    bot(`Domain: <b>${domain}</b>`);
+    bot(`Skill Level: <b>${level}</b>`);
+
+    // Skill improvement guidance
+    bot("<b>🧠 How to Improve Your Skills:</b>");
+
+    if (level === "Beginner") {
+        bot("• Strengthen programming basics (Python / JavaScript)");
+        bot("• Learn data structures & algorithms");
+        bot("• Practice coding daily (HackerRank, LeetCode)");
+    }
+    else if (level === "Average") {
+        bot("• Focus on advanced concepts (ML models / Frameworks)");
+        bot("• Build real-world projects");
+        bot("• Learn system design fundamentals");
+    }
+    else {
+        bot("• Learn MLOps & deployment");
+        bot("• Contribute to open-source projects");
+        bot("• Publish research papers");
+    }
+
+    // Skill gaps
+    bot("<b>⚠ Skill Gaps Identified:</b>");
+    bot("• Deep Learning");
+    bot("• MLOps");
+    bot("• Scalable System Design");
+
+    // Certified courses
+    bot("<b>🎓 Recommended Certified Courses:</b>");
+    bot("• Deep Learning Specialization – Coursera (Andrew Ng)");
+    bot("• IBM AI Engineering – Coursera");
+    bot("• AWS Certified Machine Learning – Specialty");
+    bot("• NPTEL – Machine Learning");
+
+    // Job & salary
+    bot("<b>💼 Job Recommendation:</b> Junior Data Scientist / AI Engineer");
+    bot("<b>📍 Locations:</b> Bangalore, Hyderabad, Pune");
+    bot("<b>💰 Salary:</b> ₹6 – 10 LPA");
+
+    bot("🚀 Keep learning! Your skills will grow with practice and certifications.");
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Loan Risk Predictor</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f8;
+        }
+        .box {
+            width: 430px;
+            margin: 60px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        label {
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+        .radio-group input {
+            width: auto;
+            margin-right: 5px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .rate-box {
+            background: #eef3ff;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        #result {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2 style="text-align:center;">Loan Risk Prediction</h2>
+
+    <!-- Loan Selection -->
+    <label>Loan Type</label>
+    <select id="loan" onchange="checkSelections()">
+        <option value="">-- Select Loan --</option>
+        <option value="home">Home Loan</option>
+        <option value="car">Car Loan</option>
+        <option value="gold">Gold Loan</option>
+    </select>
+
+    <!-- Bank Selection -->
+    <label>Select Bank</label>
+    <div class="radio-group">
+        <input type="radio" name="bank" value="Public" onchange="checkSelections()"> Public Bank
+        <input type="radio" name="bank" value="Private" onchange="checkSelections()"> Private Bank
+    </div>
+
+    <!-- Interest Rate Display (AFTER both selected) -->
+    <div class="rate-box" id="selectedRateBox" style="display:none;">
+        <p>✅ <b>Selected Bank Interest Rate:</b>
+            <span id="selectedRate"></span>%</p>
+    </div>
+
+    <!-- Loan Details -->
+    <label>Loan Amount</label>
+    <input type="number" id="amount" value="100000">
+
+    <label>Monthly EMI</label>
+    <input type="number" id="emi" value="10000">
+
+    <button onclick="predict()">Predict Risk</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+const rates = {
+    home: { Public: 8.5, Private: 9.8 },
+    car: { Public: 7.5, Private: 10.5 },
+    gold: { Public: 7.0, Private: 11.5 }
+};
+
+function checkSelections() {
+    const loan = document.getElementById("loan").value;
+    const bankRadio = document.querySelector('input[name="bank"]:checked');
+
+    if (loan && bankRadio) {
+        const bank = bankRadio.value;
+        const rate = rates[loan][bank];
+
+        document.getElementById("selectedRateBox").style.display = "block";
+        document.getElementById("selectedRate").innerText = rate;
+    } else {
+        document.getElementById("selectedRateBox").style.display = "none";
+    }
+}
+
+function predict() {
+    const loan = document.getElementById("loan").value;
+    const bankRadio = document.querySelector('input[name="bank"]:checked');
+
+    if (!loan || !bankRadio) {
+        alert("Please select both Loan Type and Bank");
+        return;
+    }
+
+    fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            loan: loan,
+            bank: bankRadio.value,
+            amount: document.getElementById("amount").value,
+            emi: document.getElementById("emi").value
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("result").innerHTML =
+            `🔍 <b>Selected Bank:</b> ${data.selected_bank}<br>
+             💰 <b>Interest Rate:</b> ${data.selected_rate}%<br><br>
+             🟢 <b>LOW RISK:</b> ${data.low_risk}<br>
+             🔴 <b>HIGH RISK:</b> ${data.high_risk}<br>
+             ⭐ <b>RECOMMENDED:</b> ${data.recommended}`;
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Show My Location on Map</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 40px;
+    }
+    #map {
+      height: 400px;
+      width: 90%;
+      margin: auto;
+      border: 2px solid #333;
+      border-radius: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      background: green;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>My Current Location</h2>
+  <button onclick="getLocation()">Show on Map</button>
+  <div id="map"></div>
+
+  <!-- Google Maps JS API -->
+  <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY"></script>
+
+  <script>
+    let map;
+
+    function getLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(showMap, showError);
+      } else {
+        alert("Geolocation is not supported by this browser.");
+      }
+    }
+
+    function showMap(position) {
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
+
+      const location = { lat: lat, lng: lng };
+
+      map = new google.maps.Map(document.getElementById("map"), {
+        center: location,
+        zoom: 15
+      });
+
+      // Marker at current location
+      new google.maps.Marker({
+        position: location,
+        map: map,
+        title: "You are here!"
+      });
+    }
+
+    function showError() {
+      alert("Location access denied.");
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Satellite Collision Prediction Visualization</title>
+
+    <!-- Plotly CDN -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+    <style>
+        body {
+            background-color: black;
+            color: white;
+            text-align: center;
+            font-family: Arial;
+        }
+        #plot {
+            width: 100%;
+            height: 600px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Predictive Orbital Debris Collision Alert System</h2>
+<p>Animated Satellite & Debris Trajectory (Video-like)</p>
+
+<div id="plot"></div>
+
+<script>
+    // ----- Generate Orbit Data -----
+    let frames = [];
+    let steps = 60;
+
+    for (let i = 0; i < steps; i++) {
+        let angle = i * 0.1;
+
+        // Satellite orbit
+        let satX = 7000 * Math.cos(angle);
+        let satY = 7000 * Math.sin(angle);
+
+        // Debris orbit (slightly different path)
+        let debX = 7100 * Math.cos(angle + 0.5);
+        let debY = 7100 * Math.sin(angle + 0.5);
+
+        frames.push({
+            name: i,
+            data: [
+                {
+                    x: [satX],
+                    y: [satY],
+                    mode: "markers",
+                    marker: { size: 10, color: "cyan" },
+                    name: "Satellite"
+                },
+                {
+                    x: [debX],
+                    y: [debY],
+                    mode: "markers",
+                    marker: { size: 10, color: "red" },
+                    name: "Debris"
+                }
+            ]
+        });
+    }
+
+    // ----- Initial Plot -----
+    let data = [
+        {
+            x: [7000],
+            y: [0],
+            mode: "markers",
+            marker: { size: 10, color: "cyan" },
+            name: "Satellite"
+        },
+        {
+            x: [7100],
+            y: [0],
+            mode: "markers",
+            marker: { size: 10, color: "red" },
+            name: "Debris"
+        }
+    ];
+
+    let layout = {
+        xaxis: { range: [-8000, 8000], zeroline: false },
+        yaxis: { range: [-8000, 8000], zeroline: false },
+        title: "Satellite vs Debris Motion (Animated)",
+        showlegend: true,
+        paper_bgcolor: "black",
+        plot_bgcolor: "black",
+        updatemenus: [{
+            type: "buttons",
+            buttons: [{
+                label: "▶ Play",
+                method: "animate",
+                args: [null, {
+                    frame: { duration: 80, redraw: true },
+                    transition: { duration: 0 },
+                    fromcurrent: true
+                }]
+            }]
+        }]
+    };
+
+    Plotly.newPlot("plot", data, layout).then(() => {
+        Plotly.addFrames("plot", frames);
+    });
+</script>
+
+</body>
+</html>
