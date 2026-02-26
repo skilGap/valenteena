@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Rule-Based Bot</title>
+    <style>
+        /* Basic Chat UI Styling */
+        body { font-family: Arial, sans-serif; background: #f4f4f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        #chat-container { width: 350px; background: white; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); overflow: hidden; display: flex; flex-direction: column; }
+        #chat-window { height: 400px; padding: 15px; overflow-y: auto; border-bottom: 1px solid #ddd; display: flex; flex-direction: column; gap: 10px; }
+        .message { padding: 8px 12px; border-radius: 15px; max-width: 80%; font-size: 14px; line-height: 1.4; }
+        .bot { background: #e1f5fe; align-self: flex-start; color: #01579b; }
+        .user { background: #4caf50; align-self: flex-end; color: white; }
+        #input-area { display: flex; padding: 10px; background: #fafafa; }
+        #user-input { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 5px; outline: none; }
+        #send-btn { margin-left: 10px; padding: 8px 15px; background: #4caf50; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div id="chat-container">
+    <div id="chat-window">
+        <div class="message bot">Hello! How can I help you today? (Try: "price", "hours", or "hello")</div>
+    </div>
+    <div id="input-area">
+        <input type="text" id="user-input" placeholder="Type here..." autocomplete="off">
+        <button id="send-btn">Send</button>
+    </div>
+</div>
+
+<script>
+    // 1. Define Rule-Based Logic
+    const rules = [
+        { pattern: /hi|hello|hey/i, response: "Hi there! How can I assist you?" },
+        { pattern: /price|cost|pricing/i, response: "Our basic plan starts at $10/month." },
+        { pattern: /hour|open|time/i, response: "We are open Monday to Friday, 9 AM - 5 PM." },
+        { pattern: /help|support/i, response: "You can reach support at support@example.com." },
+        { pattern: /bye|goodbye/i, response: "Goodbye! Have a great day!" }
+    ];
+
+    const chatWindow = document.getElementById('chat-window');
+    const inputField = document.getElementById('user-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    // 2. Function to add messages to the UI
+    function appendMessage(text, sender) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${sender}`;
+        msgDiv.innerText = text;
+        chatWindow.appendChild(msgDiv);
+        chatWindow.scrollTop = chatWindow.scrollHeight; // Auto-scroll to bottom
+    }
+
+    // 3. Process the user's input based on rules
+    function processInput() {
+        const input = inputField.value.trim();
+        if (!input) return;
+
+        appendMessage(input, 'user');
+        inputField.value = '';
+
+        // Find the first matching rule
+        let botResponse = "I'm sorry, I don't understand that. Could you try rephrasing?";
+        for (let rule of rules) {
+            if (rule.pattern.test(input)) {
+                botResponse = rule.response;
+                break;
+            }
+        }
+
+        // Simulate bot thinking delay
+        setTimeout(() => appendMessage(botResponse, 'bot'), 500);
+    }
+
+    // Event Listeners
+    sendBtn.addEventListener('click', processInput);
+    inputField.addEventListener('keypress', (e) => { if (e.key === 'Enter') processInput(); });
+</script>
+
+</body>
+</html>

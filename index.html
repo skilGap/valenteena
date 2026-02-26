@@ -1,145 +1,490 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Loan Risk Predictor</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Skill Gap Analyzer</title>
     <style>
-        body {
-            font-family: Arial;
-            background: #f4f6f8;
+        :root {
+            --bg-main: #343541;
+            --bg-chat-bot: #444654;
+            --text-main: #ececf1;
+            --text-muted: #c5c5d2;
+            --accent: #10a37f; /* ChatGPT Green */
+            --accent-hover: #1a7f64;
+            --border: #565869;
+            --user-bg: #343541;
         }
-        .box {
-            width: 430px;
-            margin: 60px auto;
-            padding: 20px;
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            background: var(--bg-main); 
+            color: var(--text-main);
+            margin: 0; 
+            display: flex; 
+            flex-direction: column;
+            height: 100vh; 
+            overflow: hidden;
         }
-        label {
-            font-weight: bold;
+
+        /* Header with New Logo */
+        .header { 
+            background: var(--bg-main); 
+            padding: 15px 20px; 
+            font-size: 18px; 
+            font-weight: 600; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border); 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 10;
         }
-        input, select {
+
+        .logo-icon {
+            width: 28px;
+            height: 28px;
+            fill: var(--accent);
+        }
+
+        /* Chat Area */
+        .chat-box { 
+            flex: 1; 
+            overflow-y: auto; 
+            display: flex; 
+            flex-direction: column; 
+            scroll-behavior: smooth;
+        }
+
+        .msg-row {
+            padding: 24px 20px;
+            display: flex;
+            justify-content: center;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .msg-row.bot { background: var(--bg-chat-bot); }
+        .msg-row.user { background: var(--user-bg); }
+
+        .msg-content {
+            max-width: 800px;
             width: 100%;
-            padding: 8px;
-            margin-top: 5px;
-            margin-bottom: 15px;
+            display: flex;
+            gap: 20px;
+            line-height: 1.6;
+            font-size: 15px;
         }
-        .radio-group input {
-            width: auto;
-            margin-right: 5px;
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
         }
-        button {
-            width: 100%;
-            padding: 10px;
-            background: #007bff;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            font-size: 16px;
+        .bot .avatar { background: var(--accent); color: white; }
+        .user .avatar { background: #5436da; color: white; }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            height: 24px;
         }
-        .rate-box {
-            background: #eef3ff;
-            padding: 10px;
-            border-radius: 5px;
-            margin-bottom: 15px;
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
         }
-        #result {
-            margin-top: 15px;
-            font-weight: bold;
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing { 0%, 100% { transform: translateY(0); opacity: 0.4; } 50% { transform: translateY(-4px); opacity: 1; } }
+
+        /* Options & Chips */
+        .options { display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+        .chip { 
+            background: transparent; border: 1px solid var(--border); color: var(--text-main); 
+            padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 500; 
+            transition: all 0.2s ease; font-size: 14px;
         }
+        .chip:hover { background: var(--accent); border-color: var(--accent); color: white; }
+
+        /* Report Styles */
+        .report-card { background: var(--bg-main); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-top: 15px; }
+        .report-header { border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 15px; }
+        .report-header h3 { margin: 0 0 10px 0; color: white; }
+        
+        .skills-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; margin-bottom: 20px; }
+        .skill-badge { background: rgba(16, 163, 127, 0.2); border: 1px solid var(--accent); color: #20dcab; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+        th, td { padding: 12px; border: 1px solid var(--border); text-align: left; }
+        th { background: rgba(0,0,0,0.2); font-weight: 600; color: var(--text-muted); }
+        .cert-badge { background: var(--accent); color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+
+        .job-toggle-btn { background: var(--text-main); color: var(--bg-main); border: none; padding: 12px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 15px; transition: 0.2s; }
+        .job-toggle-btn:hover { opacity: 0.9; }
+        .hidden-job-content { display: none; margin-top: 15px; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Input Area */
+        .input-area { padding: 25px 20px; background: linear-gradient(180deg, rgba(52,53,65,0) 0%, var(--bg-main) 30%); display: flex; justify-content: center; }
+        .input-wrapper { max-width: 800px; width: 100%; position: relative; display: flex; align-items: center; background: #40414f; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 0 15px rgba(0,0,0,0.1); }
+        input { flex: 1; padding: 16px 20px; background: transparent; border: none; color: white; outline: none; font-size: 16px; }
+        input::placeholder { color: var(--text-muted); }
+        button#send-btn { background: transparent; color: var(--text-muted); border: none; padding: 10px 15px; margin-right: 5px; cursor: pointer; border-radius: 8px; transition: 0.2s; }
+        button#send-btn:hover { background: var(--bg-chat-bot); color: white; }
+        button#send-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+        .correct { color: #20dcab; font-weight: bold; }
+        .wrong { color: #ff6b6b; font-weight: bold; }
     </style>
 </head>
 <body>
 
-<div class="box">
-    <h2 style="text-align:center;">Loan Risk Prediction</h2>
+<div class="header">
+    <!-- Modern AI Brain/Tech Logo SVG -->
+    <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/>
+        <circle cx="12" cy="12" r="2"/>
+    </svg>
+    AI Career Analyzer Studio
+</div>
 
-    <!-- Loan Selection -->
-    <label>Loan Type</label>
-    <select id="loan" onchange="checkSelections()">
-        <option value="">-- Select Loan --</option>
-        <option value="home">Home Loan</option>
-        <option value="car">Car Loan</option>
-        <option value="gold">Gold Loan</option>
-    </select>
+<div id="chat-box" class="chat-box"></div>
 
-    <!-- Bank Selection -->
-    <label>Select Bank</label>
-    <div class="radio-group">
-        <input type="radio" name="bank" value="Public" onchange="checkSelections()"> Public Bank
-        <input type="radio" name="bank" value="Private" onchange="checkSelections()"> Private Bank
+<div class="input-area">
+    <div class="input-wrapper">
+        <input type="text" id="user-input" placeholder="Type your message here..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button id="send-btn" onclick="sendMessage()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
     </div>
-
-    <!-- Interest Rate Display (AFTER both selected) -->
-    <div class="rate-box" id="selectedRateBox" style="display:none;">
-        <p>✅ <b>Selected Bank Interest Rate:</b>
-            <span id="selectedRate"></span>%</p>
-    </div>
-
-    <!-- Loan Details -->
-    <label>Loan Amount</label>
-    <input type="number" id="amount" value="100000">
-
-    <label>Monthly EMI</label>
-    <input type="number" id="emi" value="10000">
-
-    <button onclick="predict()">Predict Risk</button>
-
-    <div id="result"></div>
 </div>
 
 <script>
-const rates = {
-    home: { Public: 8.5, Private: 9.8 },
-    car: { Public: 7.5, Private: 10.5 },
-    gold: { Public: 7.0, Private: 11.5 }
-};
+    // State management & pre-loaded data for Natural Language matching
+    let state = { step: 0, userTypeId: null, currentId: null, targetId: null, score: 0, questions:[], qIndex: 0 };
+    let apiRoles = [];
+    let apiDomains =[];
+    const chatBox = document.getElementById('chat-box');
 
-function checkSelections() {
-    const loan = document.getElementById("loan").value;
-    const bankRadio = document.querySelector('input[name="bank"]:checked');
+    // Initialize & Fetch data in background so AI can parse user text
+    window.onload = async () => {
+        try {
+            const resR = await fetch('http://localhost:3000/api/usertypes');
+            apiRoles = await resR.json();
+            const resD = await fetch('http://localhost:3000/api/domains');
+            apiDomains = await resD.json();
+        } catch(e) {
+            console.warn("Backend not detected, loading fallback mock data for demo.");
+            // Mock data ensures your UI works perfectly during university presentation even if DB fails
+            apiRoles =[{user_type_name: "Student", user_type_id: 1}, {user_type_name: "Professional", user_type_id: 2}];
+            apiDomains =[{domain_name: "IT", domain_id: 1}, {domain_name: "Mechanical", domain_id: 2}, {domain_name: "Finance", domain_id: 3}];
+        }
 
-    if (loan && bankRadio) {
-        const bank = bankRadio.value;
-        const rate = rates[loan][bank];
+        // Delay opening message slightly for realism
+        simulateTyping(() => {
+            addBotMsg("Welcome to our career analyzer. I am your AI Career Analyzer! 🚀<br><br>You can say <b>'Hello'</b>, or directly type your <b>Current Professional Role</b> (e.g., Student, Professional) to get started.");
+        });
+    };
 
-        document.getElementById("selectedRateBox").style.display = "block";
-        document.getElementById("selectedRate").innerText = rate;
-    } else {
-        document.getElementById("selectedRateBox").style.display = "none";
+    // --- UI HELPERS ---
+    function simulateTyping(callback) {
+        const id = "typing-" + Date.now();
+        const div = document.createElement('div');
+        div.className = `msg-row bot`;
+        div.id = id;
+        div.innerHTML = `
+            <div class="msg-content">
+                <div class="avatar">🤖</div>
+                <div class="typing-indicator">
+                    <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+                </div>
+            </div>`;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        // Wait 1 second, remove typing indicator, execute actual message
+        setTimeout(() => {
+            document.getElementById(id).remove();
+            callback();
+        }, 1000);
     }
-}
 
-function predict() {
-    const loan = document.getElementById("loan").value;
-    const bankRadio = document.querySelector('input[name="bank"]:checked');
-
-    if (!loan || !bankRadio) {
-        alert("Please select both Loan Type and Bank");
-        return;
+    function addBotMsg(htmlContent) {
+        const div = document.createElement('div');
+        div.className = `msg-row bot`;
+        div.innerHTML = `<div class="msg-content"><div class="avatar">🤖</div><div style="flex: 1;">${htmlContent}</div></div>`;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    fetch("/predict", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            loan: loan,
-            bank: bankRadio.value,
-            amount: document.getElementById("amount").value,
-            emi: document.getElementById("emi").value
-        })
-    })
-    .then(res => res.json())
-    .then(data => {
-        document.getElementById("result").innerHTML =
-            `🔍 <b>Selected Bank:</b> ${data.selected_bank}<br>
-             💰 <b>Interest Rate:</b> ${data.selected_rate}%<br><br>
-             🟢 <b>LOW RISK:</b> ${data.low_risk}<br>
-             🔴 <b>HIGH RISK:</b> ${data.high_risk}<br>
-             ⭐ <b>RECOMMENDED:</b> ${data.recommended}`;
-    });
-}
+    function addUserMsg(text) {
+        const div = document.createElement('div');
+        div.className = "msg-row user";
+        div.innerHTML = `<div class="msg-content"><div class="avatar">👤</div><div style="flex: 1;">${text}</div></div>`;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Displays clickable buttons as a fallback if AI text match fails
+    function showOptions(opts, type) {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'msg-row bot';
+        
+        let chipsHtml = `<div class="options">`;
+        opts.forEach(o => {
+            chipsHtml += `<button class="chip" data-id="${o.id}" data-text="${o.text}">${o.text}</button>`;
+        });
+        chipsHtml += `</div>`;
+
+        rowDiv.innerHTML = `<div class="msg-content"><div class="avatar" style="visibility:hidden;">🤖</div><div style="flex: 1;">${chipsHtml}</div></div>`;
+        chatBox.appendChild(rowDiv);
+
+        const buttons = rowDiv.querySelectorAll('.chip');
+        buttons.forEach(btn => {
+            btn.onclick = () => {
+                rowDiv.remove();
+                const text = btn.getAttribute('data-text');
+                const id = btn.getAttribute('data-id');
+                
+                // Directly input this text as if the user typed it
+                document.getElementById('user-input').value = text;
+                sendMessage();
+            };
+        });
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // --- MAIN AI LOGIC PORT (Processes User Text) ---
+    function sendMessage() {
+        const inputEl = document.getElementById('user-input');
+        const text = inputEl.value.trim();
+        if(!text) return;
+        
+        addUserMsg(text);
+        inputEl.value = "";
+        
+        const lowerText = text.toLowerCase();
+
+        // Step 0: Waiting for Role or Greeting
+        if (state.step === 0) {
+            // Check for casual greeting
+            if (lowerText === "hello" || lowerText === "hi" || lowerText === "hey") {
+                simulateTyping(() => {
+                    addBotMsg("Hello there! 👋 I am ready to assist you.<br><br>To begin building your roadmap, please tell me your <b>Current Professional Role</b>.");
+                    showOptions(apiRoles.map(r => ({ text: r.user_type_name, id: r.user_type_id })), 'role');
+                });
+                return;
+            }
+
+            // AI NLP: Scan text for a matching role
+            const matchedRole = apiRoles.find(r => lowerText.includes(r.user_type_name.toLowerCase()));
+            if (matchedRole) {
+                state.userTypeId = matchedRole.user_type_id;
+                state.step = 1;
+                simulateTyping(() => {
+                    addBotMsg(`Got it, you are a <b>${matchedRole.user_type_name}</b>. <br><br>Now, please tell me your <b>Current Domain</b> (e.g., IT, Finance, Marketing).`);
+                });
+            } else {
+                simulateTyping(() => {
+                    addBotMsg("I couldn't quite identify that role from my database. Please select from the closest matches below:");
+                    showOptions(apiRoles.map(r => ({ text: r.user_type_name, id: r.user_type_id })), 'role');
+                });
+            }
+        } 
+        // Step 1: Waiting for Current Domain
+        else if (state.step === 1) {
+            const matchedDomain = apiDomains.find(d => lowerText.includes(d.domain_name.toLowerCase()));
+            if (matchedDomain) {
+                state.currentId = matchedDomain.domain_id;
+                simulateTyping(() => {
+                    addBotMsg(`Great! You belong to the <b>${matchedDomain.domain_name}</b> domain.<br><br>Setting up your skill evaluation...`);
+                    setTimeout(startQuiz, 1000);
+                });
+            } else {
+                simulateTyping(() => {
+                    addBotMsg("I didn't catch that domain. Please choose from the available domains below:");
+                    showOptions(apiDomains.map(d => ({ text: d.domain_name, id: d.domain_id })), 'domain');
+                });
+            }
+        } 
+        // Step 3: Quiz Processing
+        else if (state.step === 3) {
+            processAnswer(text);
+        }
+        // Step 4: Target Domain (For Roadmap)
+        else if (state.step === 4) {
+            const matchedDomain = apiDomains.find(d => lowerText.includes(d.domain_name.toLowerCase()));
+            if (matchedDomain) {
+                state.targetId = matchedDomain.domain_id;
+                simulateTyping(() => {
+                    getRoadmap();
+                });
+            } else {
+                simulateTyping(() => {
+                    addBotMsg("Please select your target domain to generate the roadmap:");
+                    showOptions(apiDomains.map(d => ({ text: d.domain_name, id: d.domain_id })), 'target');
+                });
+            }
+        }
+    }
+
+    // --- QUIZ AND ROADMAP LOGIC ---
+    async function startQuiz() {
+        state.step = 3;
+        try {
+            const res = await fetch(`http://localhost:3000/api/questions/${state.currentId}`);
+            const data = await res.json();
+            
+            if (!data || data.length === 0) {
+                addBotMsg("⚠️ No questions found for this domain. Skipping to roadmap...");
+                state.step = 4; 
+                addBotMsg("Please select your <b>Target Domain</b>:");
+                showOptions(apiDomains.map(d => ({ text: d.domain_name, id: d.domain_id })), 'target');
+                return;
+            }
+            state.questions = data; state.qIndex = 0; state.score = 0;
+            addBotMsg("📝 <b>Evaluation Started.</b> Try your best!");
+            setTimeout(askQuestion, 800);
+        } catch(e) {
+            addBotMsg("⚠️ Error loading questions.");
+        }
+    }
+
+    function askQuestion() {
+        if (state.qIndex < state.questions.length) {
+            let q = state.questions[state.qIndex];
+            simulateTyping(() => {
+                addBotMsg(`<b>Question ${state.qIndex + 1}:</b><br><br>${q.question_text}`);
+                
+                if(q.question_type === 'MCQ') {
+                    let options =[];
+                    if(q.option_a) options.push(q.option_a);
+                    if(q.option_b) options.push(q.option_b);
+                    if(q.option_c) options.push(q.option_c);
+                    if(q.option_d) options.push(q.option_d);
+                    const buttons = options.map(txt => ({ text: txt, id: txt }));
+                    showOptions(buttons, 'mcq');
+                } else if(q.question_type === 'BOOLEAN') {
+                    showOptions([{text:'Yes', id:'Yes'},{text:'No', id:'No'}], 'boolean');
+                }
+            });
+        } else {
+            simulateTyping(() => {
+                addBotMsg(`🏁 <b>Evaluation Complete!</b> You scored ${state.score} out of ${state.questions.length}.<br><br>To map your career path, please tell me your <b>Target Domain</b>:`);
+                state.step = 4; 
+            });
+        }
+    }
+
+    function processAnswer(userAns) {
+        let q = state.questions[state.qIndex];
+        let isCorrect = false;
+        
+        if(q.question_type === 'NUMERIC') {
+             isCorrect = parseFloat(userAns) === parseFloat(q.correct_answer);
+        } else {
+             isCorrect = userAns.toLowerCase().trim() === q.correct_answer.toLowerCase().trim();
+        }
+
+        simulateTyping(() => {
+            if (isCorrect) {
+                addBotMsg("<span class='correct'>✅ Correct!</span>");
+                state.score++;
+            } else {
+                addBotMsg(`<span class='wrong'>❌ Incorrect.</span> The correct answer was: <b>${q.correct_answer}</b>`);
+            }
+            state.qIndex++;
+            setTimeout(askQuestion, 800);
+        });
+    }
+
+    async function getRoadmap() {
+        simulateTyping(async () => {
+            addBotMsg("🔄 Analyzing your profile and generating a personalized AI roadmap...");
+            
+            try {
+                const res = await fetch(`http://localhost:3000/api/roadmap?currentId=${state.currentId}&targetId=${state.targetId}&userTypeId=${state.userTypeId}&score=${state.score}`);
+                const data = await res.json();
+                const jobID = "jobs_" + Math.floor(Math.random() * 100000);
+
+                let html = `
+                <div class="report-card">
+                    <div class="report-header">
+                        <h3>📋 Professional Skill Gap Report</h3>
+                        <p style="margin:0; color: var(--text-muted);"><b>Assessment:</b> ${data.analysis}</p>
+                    </div>`;
+
+                if (data.subdomains && data.subdomains.length > 0) {
+                    html += `
+                    <div style="margin-bottom: 25px;">
+                        <b>⚙️ Recommended Skills & Tools:</b>
+                        <div class="skills-grid">
+                            ${data.subdomains.map(s => `<div class="skill-badge">${s.subdomain_name}</div>`).join('')}
+                        </div>
+                    </div>`;
+                }
+
+                if (data.courses && data.courses.length > 0) {
+                    html += `
+                    <div style="margin-bottom: 25px;">
+                        <b>📚 Learning Path (Top 5):</b>
+                        <table>
+                            <thead><tr><th>Course Title</th><th>Platform</th><th>Cert</th></tr></thead>
+                            <tbody>`;
+                    data.courses.forEach(c => {
+                        html += `<tr><td><b>${c.course_name}</b><br><small style="color:var(--text-muted);">${c.skills_covered}</small></td><td>${c.platform}</td><td><span class="cert-badge">VERIFIED</span></td></tr>`;
+                    });
+                    html += `</tbody></table></div>`;
+                }
+
+                if (data.jobs && data.jobs.length > 0) {
+                    html += `
+                    <button class="job-toggle-btn" onclick="toggleJobs('${jobID}', this)">
+                        🎯 VIEW RECOMMENDED JOB ROLES
+                    </button>
+                    <div id="${jobID}" class="hidden-job-content">
+                        <h4 style="margin-bottom: 10px; color: var(--accent);">🌟 Future Career Pathways</h4>
+                        <table>
+                            <thead><tr><th>Job Role</th><th>Salary</th><th>Major Skill</th><th>Strong Skill</th></tr></thead>
+                            <tbody>`;
+                    data.jobs.forEach(j => {
+                        html += `<tr><td><b>${j.job_role}</b></td><td>${j.salary_range}</td><td style="color:var(--accent); font-weight:600;">${j.major_skill}</td><td>${j.strong_skill}</td></tr>`;
+                    });
+                    html += `</tbody></table>
+                        <p style="margin-top:10px; font-size:13px; color:var(--text-muted);">📍 <b>Hiring Hubs:</b> ${data.jobs[0].hiring_locations}</p>
+                    </div>`;
+                }
+                html += `</div>`;
+                
+                setTimeout(() => addBotMsg(html), 1500); 
+            } catch(e) {
+                addBotMsg("❌ Error generating report. Please check server logs.");
+            }
+        });
+    }
+
+    function toggleJobs(id, btn) {
+        const el = document.getElementById(id);
+        if (el.style.display === "none" || el.style.display === "") {
+            el.style.display = "block"; btn.innerText = "🔼 HIDE JOB ROLES";
+            btn.style.background = "var(--border)"; btn.style.color = "white";
+        } else {
+            el.style.display = "none"; btn.innerText = "🎯 VIEW RECOMMENDED JOB ROLES";
+            btn.style.background = "var(--text-main)"; btn.style.color = "var(--bg-main)";
+        }
+    }
 </script>
-
 </body>
 </html>
